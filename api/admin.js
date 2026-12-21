@@ -10,8 +10,8 @@ export default route(async (req, b) => {
   if (act === 'get') return { ...c, locked };
   if (act === 'saveConfig') {
     const roster = [...new Set((b.roster || []).map((s) => String(s).trim().slice(0, 40)).filter(Boolean))];
-    const same = roster.length === c.roster.length && roster.every((n) => c.roster.includes(n));
-    if (locked && !same) throw new HttpError(409, 'The draw has started. Reset the draw before changing names.');
+    const removed = c.roster.filter((n) => !roster.includes(n));
+    if (locked && removed.length) throw new HttpError(409, 'The draw has started: you can add names, but removing ' + removed.join(', ') + ' needs a draw reset.');
     const next = { roster, budget: Math.max(0, Math.round(Number(b.budget) || 0)), date: String(b.date || '').slice(0, 10), note: String(b.note || '').slice(0, 200) };
     await setJSON(keys.config, next);
     return { ...next, locked };

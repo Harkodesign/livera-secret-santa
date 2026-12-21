@@ -1,0 +1,8 @@
+{
+  "name": "livera-secret-santa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LIVERA Secret Santa 2026 — wishlist, one secret spin, private match.",
+  "engines": { "node": ">=18" }
+}

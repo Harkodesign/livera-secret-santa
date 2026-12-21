@@ -28,6 +28,12 @@ input,textarea{width:100%;background:var(--card);border:1px solid var(--line);pa
 textarea{min-height:90px;resize:vertical}
 .hide{display:none!important}
 .err{color:#ff8a8a;min-height:22px;font-size:15px;margin-top:10px}
+.pg{margin-top:18px}.pg h4{margin:0 0 8px;font-weight:500;font-size:15px}.pg h4 small{color:var(--mute);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1406;font-weight:500}
+.chip.no[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold)}.tags.no span{border-color:#ff8a8a;color:#ff8a8a}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .script{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -148,9 +154,11 @@ main h2{font-size:clamp(28px,6vw,36px);font-weight:300}
   <section id="vWish" class="hide">
     <div class="step">Step 2 of 3</div>
     <h2>Your wishlist</h2>
-    <p class="sub">Hi <b class="who"></b>. Add at least one wish — your Secret Santa sees this live.</p>
+    <p class="sub">Hi <b class="who"></b>. Tap what you'd love, then add a specific wish if you have one. Your Secret Santa sees this live.</p>
     <form id="wishForm">
-      <label for="w1">Wish #1 (required)</label><input id="w1" maxlength="200" required>
+      <div id="wPrefs"></div>
+      <h4 style="margin:26px 0 0;font-weight:500">Specific wishes <small style="color:var(--mute);font-weight:400">(optional if you picked above)</small></h4>
+      <label for="w1">Wish #1</label><input id="w1" maxlength="200">
       <label for="w2">Wish #2 (optional)</label><input id="w2" maxlength="200">
       <label for="w3">Wish #3 (optional)</label><input id="w3" maxlength="200">
       <label for="wn">Anything else? Sizes, colours, dislikes</label><textarea id="wn" maxlength="500"></textarea>
@@ -250,7 +258,7 @@ main h2{font-size:clamp(28px,6vw,36px);font-weight:300}
 </div></main>
 
 <style>
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--gold);padding:24px;width:min(92vw,520px);border-radius:0}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--gold);padding:24px;width:min(94vw,560px);max-height:90vh;overflow:auto;border-radius:0}
 dialog::backdrop{background:rgba(0,0,0,.75)}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
@@ -259,7 +267,8 @@ footer svg{width:90px}
 <dialog id="editDlg">
   <form id="editForm" method="dialog">
     <h3 style="font-size:24px;font-weight:300">Edit my wishlist</h3>
-    <label for="e1">Wish #1 (required)</label><input id="e1" maxlength="200" required>
+    <div id="ePrefs"></div>
+    <label for="e1">Wish #1</label><input id="e1" maxlength="200">
     <label for="e2">Wish #2</label><input id="e2" maxlength="200">
     <label for="e3">Wish #3</label><input id="e3" maxlength="200">
     <label for="en">Anything else</label><textarea id="en" maxlength="500"></textarea>
@@ -353,19 +362,43 @@ async function loadMe() {
   catch (e) { if (e.status === 401) logout(); return show('vLogin'); }
   if (location.hash === '#admin') return;
   if (!me.hasWishlist) { fillWish(['w1', 'w2', 'w3', 'wn'], me.wishlist); show('vWish'); }
-  else if (!me.hasSpun) { show('vSpin'); drawWheel(rot); }
+  else if (!me.hasSpun) { show('vSpin'); spinning = false; $('spinBtn').disabled = false; $('spinErr').textContent = ''; drawWheel(rot); }
   else renderDone(false);
 }
-function logout() { token = null; me = null; picked = null; store.set('lss26_token', null); $('pinForm').classList.add('hide'); show('vLogin'); renderNames(); }
+function logout() { token = null; me = null; picked = null; spinning = false; $('spinBtn').disabled = false; $('spinErr').textContent = ''; $('wlBody').innerHTML = ''; $('matchName').textContent = ''; store.set('lss26_token', null); $('pinForm').classList.add('hide'); show('vLogin'); renderNames(); }
 document.addEventListener('click', (e) => { if (e.target.closest('.logout')) logout(); if (e.target.closest('.editW')) openEdit(); });
 
-function fillWish(ids, w = {}) { w = w || {}; [w.w1, w.w2, w.w3, w.notes].forEach((v, i) => $(ids[i]).value = v || ''); }
-function readWish(ids) { const [a, b, c, d] = ids.map((i) => $(i).value); return { w1: a, w2: b, w3: c, notes: d }; }
+const PREF_GROUPS = [
+  ['love', "Things I'd love", 'pick any', false, true],
+  ['avoid', 'Please avoid', 'optional', true, true],
+  ['size', 'Clothing size', 'if relevant', false, false],
+  ['colours', 'Favourite colours', 'optional', false, true],
+];
+function renderPrefs(box, prefs = {}) {
+  const P = state.prefs || {}; prefs = prefs || {};
+  $(box).innerHTML = PREF_GROUPS.map(([k, label, hint, no, multi]) => `<div class="pg" data-k="${k}" data-multi="${multi}"><h4>${label} <small>(${hint})</small></h4><div class="chips">` +
+    (P[k] || []).map((o) => { const on = multi ? (prefs[k] || []).includes(o) : prefs[k] === o; return `<button type="button" class="chip${no ? ' no' : ''}" aria-pressed="${on}" data-v="${esc(o)}">${esc(o)}</button>`; }).join('') + '</div></div>').join('');
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const g = c.closest('.pg'), on = c.getAttribute('aria-pressed') !== 'true';
+  if (g.dataset.multi === 'false') g.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  c.setAttribute('aria-pressed', String(on));
+});
+function readPrefs(box) {
+  const out = {};
+  $(box).querySelectorAll('.pg').forEach((g) => { const v = [...g.querySelectorAll('.chip[aria-pressed=true]')].map((x) => x.dataset.v); out[g.dataset.k] = g.dataset.multi === 'true' ? v : (v[0] || ''); });
+  return out;
+}
+function fillWish(ids, w = {}) { w = w || {}; [w.w1, w.w2, w.w3, w.notes].forEach((v, i) => $(ids[i]).value = v || ''); renderPrefs(ids[0] === 'w1' ? 'wPrefs' : 'ePrefs', w.prefs); }
+function readWish(ids) { const [a, b, c, d] = ids.map((i) => $(i).value); return { w1: a, w2: b, w3: c, notes: d, prefs: readPrefs(ids[0] === 'w1' ? 'wPrefs' : 'ePrefs') }; }
 
 /* ---------- step 2 ---------- */
 $('wishForm').onsubmit = async (e) => {
-  e.preventDefault(); $('wishErr').textContent = ''; $('wishBtn').disabled = true;
-  try { await api('wishlist', { wishlist: readWish(['w1', 'w2', 'w3', 'wn']) }); await loadMe(); loadState(); }
+  e.preventDefault(); $('wishErr').textContent = ''; const wl = readWish(['w1', 'w2', 'w3', 'wn']);
+  if (!wl.w1.trim() && !wl.prefs.love.length) return ($('wishErr').textContent = "Tap at least one thing you'd love, or type a wish.");
+  $('wishBtn').disabled = true;
+  try { await api('wishlist', { wishlist: wl }); await loadMe(); loadState(); }
   catch (err) { $('wishErr').textContent = err.message; }
   $('wishBtn').disabled = false;
 };
@@ -420,8 +453,16 @@ function renderDone(pop) {
   $('matchName').textContent = m.name || '—'; $('wlTitle').textContent = (m.name || 'Their') + "'s wishlist";
   if (pop) { $('revealCard').classList.remove('pop'); void $('revealCard').offsetWidth; $('revealCard').classList.add('pop'); confetti(); }
   const w = m.wishlist;
-  $('wlBody').innerHTML = !m.hasWishlist ? '<p class="sub">They haven\'t added a wishlist yet. It will show here as soon as they do.</p>'
-    : '<ul>' + [w.w1, w.w2, w.w3].filter(Boolean).map((x, i) => `<li><span>${i + 1}</span><div>${esc(x)}</div></li>`).join('') + (w.notes ? `<li><span>+</span><div>${esc(w.notes)}</div></li>` : '') + '</ul>';
+  const pf = (w && w.prefs) || {}, tag = (a, no) => a && a.length ? `<div class="tags${no ? ' no' : ''}">${a.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const rows = !w ? [] : [
+    ...[w.w1, w.w2, w.w3].filter(Boolean).map((x, i) => `<li><span>${i + 1}</span><div>${esc(x)}</div></li>`),
+    pf.love?.length ? `<li><span>♥</span><div>Would love${tag(pf.love)}</div></li>` : '',
+    pf.avoid?.length ? `<li><span>✕</span><div>Please avoid${tag(pf.avoid, 1)}</div></li>` : '',
+    pf.size ? `<li><span>⌗</span><div>Clothing size: <b>${esc(pf.size)}</b></div></li>` : '',
+    pf.colours?.length ? `<li><span>●</span><div>Favourite colours${tag(pf.colours)}</div></li>` : '',
+    w.notes ? `<li><span>+</span><div>${esc(w.notes)}</div></li>` : '',
+  ];
+  $('wlBody').innerHTML = !m.hasWishlist ? '<p class="sub">They haven\'t added a wishlist yet. It will show here as soon as they do.</p>' : '<ul>' + rows.join('') + '</ul>';
 }
 $('refreshBtn').onclick = async () => { me = await api('me'); renderDone(false); };
 setInterval(async () => { if (me?.hasSpun && !document.hidden && !$('vDone').classList.contains('hide')) { try { me = await api('me'); renderDone(false); } catch {} } }, 20000);

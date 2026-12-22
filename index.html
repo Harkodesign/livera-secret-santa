@@ -9,6 +9,7 @@
 <meta property="og:description" content="Add your wishlist, take one secret spin, find out who you're gifting. Strictly confidential.">
 <meta name="robots" content="noindex,nofollow,noimageindex">
 <meta name="theme-color" content="#0b2a1e">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +44,7 @@ header,.how,footer,main{position:relative;z-index:1}
 <style>
 body::before{content:"";position:absolute;inset:0 0 auto;height:1100px;background:radial-gradient(90% 60% at 70% 38%,#1f6a49 0%,transparent 70%),linear-gradient(#071d15,#0b2a1e);z-index:0}
 header{overflow:hidden}
-.lights{position:absolute;left:0;top:0;width:100%;height:52px;z-index:2}
+.lights{position:absolute;left:0;top:0;width:100%;height:max(52px,5.2vw);z-index:2}
 .lights circle{animation:tw 1.8s ease-in-out infinite;cursor:pointer}
 .lights circle:nth-child(3n){animation-delay:.6s}.lights circle:nth-child(3n+1){animation-delay:1.2s}
 @keyframes tw{50%{opacity:.3}}
@@ -64,6 +65,8 @@ header{overflow:hidden}
 .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
 .treebox{text-align:center}
 #tree{width:100%;max-width:500px;display:block;margin:0 auto;overflow:visible}
+#tree3,#wheel3,#gift3{display:none}
+.t3 #tree{display:none}.t3 .tip{margin-top:12px}.t3 #tree3{display:block;width:100%;aspect-ratio:480/590;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .bb{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}
 .bb circle.f{fill:#174a33;stroke:#86ab95;stroke-width:1.5;transition:fill .6s}
 .bb text{font:600 14px Jost,sans-serif;fill:#d3e3d8;text-anchor:middle;pointer-events:none}
@@ -103,6 +106,7 @@ header{overflow:hidden}
       <div class="cta"><a class="btn" id="goBtn" href="#play">Find my name</a><a class="btn ghost" href="#how">How it works</a></div>
     </div>
     <div class="treebox">
+      <canvas id="tree3" role="img" aria-label="Christmas tree with a bauble for each person. Drag to turn it, tap a bauble to see who it is."></canvas>
       <svg id="tree" viewBox="0 0 480 590" role="group" aria-label="Team tree, one bauble per person"></svg>
       <div class="tip" id="tip" aria-live="polite">Tap a bauble to see who it is</div>
       <div class="key"><span><i></i>Not started</span><span><i style="background:#f8f3e8"></i>Wishlist saved</span><span><i style="background:#e0b84f"></i>Has spun</span></div>
@@ -208,6 +212,7 @@ section.view{animation:inn .45s ease-out}
   #wheel{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
   #wheel:active{cursor:grabbing}
   .pointer{position:absolute;left:50%;top:-14px;margin-left:-19px;width:38px;transform-origin:50% 20%}
+  .w3 #wheel3{display:block;position:absolute;left:-5.5%;top:-26%;width:111%;height:152%;pointer-events:none}.w3 .wheelbox{margin-top:44px;margin-bottom:27%;filter:none}.w3 #wheel,.w3 .pointer,.w3 .hub{opacity:0}
   .hub{position:absolute;inset:50% auto auto 50%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--red);border:4px solid var(--gold);display:grid;place-items:center;pointer-events:none}
   .hub svg{width:54%}
   #spinBtn{margin-top:30px;min-width:230px;font-size:19px}
@@ -218,6 +223,7 @@ section.view{animation:inn .45s ease-out}
     <div class="wheelbox">
       <canvas id="wheel" width="1000" height="1000" role="img" aria-label="Wheel with everyone's names"></canvas>
       <svg class="pointer" id="pointer" viewBox="0 0 38 52" aria-hidden="true"><path d="M19 51L3 18a17 17 0 1132 0z" fill="#14251c"/><circle cx="19" cy="17" r="7" fill="#e0b84f"/></svg>
+      <canvas id="wheel3" aria-hidden="true"></canvas>
       <div class="hub"><svg viewBox="0 0 275 198" aria-hidden="true"><path fill="#f8f3e8" d="M123 0H152L275 198H225L137.5 61L50 198H0Z"/></svg></div>
     </div>
     <button class="btn" id="spinBtn" type="button">Spin the wheel</button>
@@ -231,6 +237,7 @@ section.view{animation:inn .45s ease-out}
   .gift svg{width:100%;overflow:visible;display:block}
   .gift:not(.open) svg{animation:wob 2.6s ease-in-out infinite;transform-origin:50% 100%}
   @keyframes wob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+  .g3 .gift{width:min(100%,460px);margin-top:0}.g3 .gift svg{display:none}.g3 #gift3{display:block;width:112%;aspect-ratio:1/1.28;margin:-32% -6% -6%;touch-action:pan-y;cursor:grab}.g3 .gift.open strong{visibility:hidden}
   #lid{transition:transform .75s cubic-bezier(.2,.8,.4,1),opacity .75s;transform-box:fill-box;transform-origin:100% 100%}
   .gift.open #lid{transform:translate(70px,-150px) rotate(48deg);opacity:0}
   #glow{opacity:0;transition:opacity .5s}.gift.open #glow{opacity:1}
@@ -254,6 +261,7 @@ section.view{animation:inn .45s ease-out}
       <h2>It's under the tree, <span class="who"></span></h2>
       <p class="sub" style="margin-inline:auto">Make sure nobody is looking over your shoulder.</p>
       <button class="gift" id="gift" type="button">
+        <canvas id="gift3" aria-hidden="true"></canvas>
         <svg viewBox="0 0 260 250" aria-hidden="true">
           <path id="glow" fill="#ffd66e" opacity=".8" d="M130 96L40-10l50 60L110-40l20 80 20-80 20 90 50-60z"/>
           <rect x="30" y="96" width="200" height="148" rx="8" fill="#c8102e"/><path d="M30 96h200v16H30z" fill="#8f0b20"/><rect x="116" y="96" width="28" height="148" fill="#e0b84f"/>
@@ -486,20 +494,25 @@ function buildTree() {
   $('tree').innerHTML = o; $('tree').dataset.names = M.map((m) => m.name).join('|');
 }
 function paintTree() {
+  D3()?.tree?.paint(state.members, me?.name);
   if ($('tree').dataset.names !== state.members.map((m) => m.name).join('|')) buildTree();
   $('tree').querySelectorAll('.bb').forEach((g, i) => { const m = state.members[i]; g.setAttribute('class', `bb ${kind(m)}${m.name === me?.name ? ' me' : ''}`); g.setAttribute('aria-label', `${m.name}, ${says(m)}`); });
 }
 function tapTree(e) {
   if (e.target.id === 'star') { const s = e.target; s.classList.remove('on'); void s.getBoundingClientRect(); s.classList.add('on'); fanfare(); sparkle(...mid(s), 26, 130); return; }
   const g = e.target.closest('.bb'); if (!g) return;
-  const m = state.members[g.dataset.i]; g.classList.remove('swing'); void g.getBoundingClientRect(); g.classList.add('swing');
-  bell(+g.dataset.i); sparkle(...mid(g), 9, 45);
+  g.classList.remove('swing'); void g.getBoundingClientRect(); g.classList.add('swing');
+  tapPerson(+g.dataset.i, ...mid(g));
+}
+function tapPerson(i, x, y) {
+  const m = state.members[i]; if (!m) return; bell(i); sparkle(x, y, 9, 45);
   $('tip').innerHTML = `<span><b>${esc(m.name)}</b> ${says(m)}</span>` + (me ? '' : `<button type="button" data-me="${esc(m.name)}">That's me</button>`);
 }
 $('tree').onclick = tapTree;
 $('tree').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapTree(e); } };
 $('tip').onclick = (e) => { const n = e.target.dataset.me; if (n) { show('vLogin'); toPlay(); pick(n); } };
 
+const D3 = () => window.LSS?.three;
 let seen = null;
 async function loadState() {
   try {
@@ -560,6 +573,7 @@ const VIEWS = ['vLogin', 'vWish', 'vSpin', 'vDone', 'vAdmin'];
 function show(v) {
   for (const id of VIEWS) $(id).classList.toggle('hide', id !== v);
   document.querySelectorAll('.who').forEach((x) => x.textContent = me?.name || '');
+  D3()?.view(v);
   const k = VIEWS.indexOf(v); $('path').classList.toggle('hide', k > 3);
   [...$('path').children].forEach((li, i) => { li.className = i < k ? 'done' : i === k ? 'now' : ''; });
   $('goBtn').textContent = k === 1 ? 'Finish my wishlist' : k === 2 ? 'Go to my spin' : k === 3 ? 'Open my gift' : 'Find my name';
@@ -646,12 +660,12 @@ $('wishForm').onsubmit = async (e) => {
 };
 
 /* ---------- step 3: wheel ---------- */
-const cv = $('wheel'), cx = cv.getContext('2d'), face = document.createElement('canvas'); face.width = face.height = 1000;
+const cv = $('wheel'), cx = cv.getContext('2d'), face = document.createElement('canvas'); face.width = face.height = 2000;
 let rot = 0, faceKey = '', names = ['LIVERA'], lastSeg = 0, lastTick = 0, kick = 0;
 function wheelNames() { const n = state.members.map((m) => m.name).filter((x) => x !== me?.name); return n.length ? n : ['LIVERA']; }
 function drawFace() {
   const N = names.length, seg = TAU / N, R = 452, f = face.getContext('2d'), fills = ['#f8f3e8', '#1f5a3a', '#c8102e'];
-  f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, 1000, 1000); f.translate(500, 500);
+  f.setTransform(2, 0, 0, 2, 0, 0); f.clearRect(0, 0, 1000, 1000); f.translate(500, 500);
   names.forEach((name, i) => {
     const c = N % 3 === 1 && i === N - 1 ? fills[1] : fills[i % 3];
     f.beginPath(); f.moveTo(0, 0); f.arc(0, 0, R, i * seg - Math.PI / 2, (i + 1) * seg - Math.PI / 2); f.closePath();
@@ -659,19 +673,22 @@ function drawFace() {
     f.save(); f.rotate((i + .5) * seg - Math.PI / 2); f.textAlign = 'right'; f.textBaseline = 'middle'; f.fillStyle = c === fills[0] ? '#14251c' : '#fff';
     f.font = `500 ${N > 24 ? 32 : 38}px Jost, sans-serif`;
     let t = name; while (f.measureText(t).width > R * .68 && t.length > 3) t = t.slice(0, -1);
-    f.fillText(t === name ? t : t.trim() + '…', R - 22, 0); f.restore();
+    const lab = t === name ? t : t.trim() + '…'; if (c === fills[0]) { f.strokeStyle = '#14251c'; f.lineWidth = 1.8; f.strokeText(lab, R - 22, 0); } f.fillText(lab, R - 22, 0); f.restore();
   });
 }
 function drawWheel() {
   if (!spinning) names = wheelNames();
   const key = names.join('|') + (document.fonts?.check('500 32px Jost') ? 1 : 0);
-  if (key !== faceKey) { faceKey = key; drawFace(); }
+  if (key !== faceKey) { faceKey = key; drawFace(); D3()?.face(face, names.length); }
+  tickWheel(); if (document.body.classList.contains('w3')) return;
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, 1000, 1000); cx.translate(500, 500);
-  cx.save(); cx.rotate(rot); cx.drawImage(face, -500, -500); cx.restore();
+  cx.save(); cx.rotate(rot); cx.drawImage(face, -500, -500, 1000, 1000); cx.restore();
   cx.beginPath(); cx.arc(0, 0, 472, 0, TAU); cx.strokeStyle = '#14251c'; cx.lineWidth = 42; cx.stroke();
   cx.beginPath(); cx.arc(0, 0, 451, 0, TAU); cx.strokeStyle = '#e0b84f'; cx.lineWidth = 5; cx.stroke();
   const on = Math.floor(performance.now() / (spinning ? 120 : 500)) % 2;
   for (let k = 0; k < 28; k++) { const a = k / 28 * TAU; cx.beginPath(); cx.arc(Math.cos(a) * 473, Math.sin(a) * 473, 9, 0, TAU); cx.fillStyle = (k + on) % 2 ? '#fff0b8' : '#a87a1d'; cx.fill(); }
+}
+function tickWheel() {
   const s = Math.floor(rot / (TAU / names.length)), t = performance.now();
   if (s !== lastSeg) { const d = Math.sign(s - lastSeg); lastSeg = s; if (t - lastTick > 45) { lastTick = t; kick = -22 * d; note(1500, 0, .03, .05, 'square'); if (spinning) navigator.vibrate?.(6); } }
   kick *= .82; $('pointer').style.transform = `rotate(${kick}deg)`;
@@ -691,7 +708,7 @@ async function spin(dir = 1) {
     await run((now) => { const k = Math.min(1, Math.max(0, now - t0) / dur); rot = from + dir * total * (1 - (1 - k) ** 4); drawWheel(); return k >= 1; });
   }
   fanfare(); navigator.vibrate?.([30, 40, 80]); if (!$('vSpin').classList.contains('hide')) sparkle(...mid($('pointer')), 24, 120);
-  await new Promise((r) => setTimeout(r, still ? 0 : 900));
+  await new Promise((r) => setTimeout(r, still ? 0 : 1300));
   spinning = false;
   try { me = await api('me'); renderDone(); toPlay(); setTimeout(openGift, still ? 0 : 700); loadState(); }
   catch (e) { $('spinErr').textContent = 'Your match is saved. Reload the page to open it.'; }
@@ -700,13 +717,13 @@ $('spinBtn').onclick = () => spin(1);
 { // flick to spin: a slow drag only nudges the wheel, a quick one takes the turn
   let last = null, v = 0, tm = 0, turned = 0;
   const ang = (e) => { const [x, y] = mid(cv); return Math.atan2(e.clientY - y, e.clientX - x); };
-  cv.onpointerdown = (e) => { if (spinning) return; last = ang(e); v = 0; turned = 0; tm = performance.now(); cv.setPointerCapture(e.pointerId); };
+  cv.onpointerdown = (e) => { if (spinning) return; last = ang(e); v = 0; turned = 0; tm = e.timeStamp; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = (e) => {
     if (last === null || spinning) return;
-    const a = ang(e), n = performance.now(); let d = a - last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+    const a = ang(e), n = e.timeStamp; let d = a - last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
     rot += d; turned += Math.abs(d); v = v * .5 + d / Math.max(1, n - tm) * .5; last = a; tm = n; drawWheel();
   };
-  cv.onpointerup = () => { if (last === null) return; last = null; if (performance.now() - tm > 90) v = 0; if (Math.abs(v) > .0022 && turned > .25) spin(Math.sign(v)); else if (turned > .05) $('spinErr').textContent = 'Flick it faster to spin.'; };
+  cv.onpointerup = (e) => { if (last === null) return; last = null; if (e.timeStamp - tm > 110) v = 0; if (Math.abs(v) > .0022 && turned > .25) spin(Math.sign(v)); else if (turned > .05) $('spinErr').textContent = 'Flick it faster to spin.'; };
   cv.onpointercancel = () => { last = null; };
 }
 
@@ -727,8 +744,9 @@ function renderDone() {
 let opening = false;
 async function openGift() {
   if (opening || opened || !me?.hasSpun) return; opening = true;
-  const g = $('gift'); g.classList.add('open'); fanfare(); sparkle(...mid(g), 46, 210);
-  await new Promise((r) => setTimeout(r, still ? 0 : 750));
+  const g = $('gift'), g3 = !still && D3()?.gift; g.classList.add('open'); fanfare();
+  if (g3 && me.match) { await g3.open(me.match.name); g3.rest(); }
+  else { sparkle(...mid(g), 46, 210); await new Promise((r) => setTimeout(r, still ? 0 : 750)); }
   opening = false; g.classList.remove('open'); if (!me) return;
   opened = true; renderDone();
 }
@@ -798,9 +816,18 @@ if (!still) {
     requestAnimationFrame(fall);
   })(0);
 }
+/* ---------- what scene.js (3D) needs from this page ---------- */
+window.LSS = {
+  photo, kind, color: ballOf, tapPerson, tickWheel: () => { if (!spinning) kick *= .9; },
+  tapStar(x, y) { fanfare(); sparkle(x, y, 30, 140); }, tapGift(x, y) { bell(4); sparkle(x, y, 12, 60); },
+  wheel: { get rot() { return rot; }, get kick() { return kick; }, get spinning() { return spinning; } },
+  sendFace() { faceKey = ''; drawWheel(); },
+  start() { if (state.members.length) paintTree(); const v = VIEWS.find((x) => !$(x).classList.contains('hide')); if (v) D3().view(v); $('tip').textContent = 'Drag to turn the tree. Tap a bauble to see who it is.'; },
+};
 show('vLogin'); renderNames();
 loadState().then(route);
 }
 </script>
+<script type="module" src="/scene.js"></script>
 </body>
 </html>

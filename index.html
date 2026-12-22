@@ -100,7 +100,7 @@ header{overflow:hidden}
     </div>
     <div>
       <h1><span class="script">A LIVERA Christmas</span>Secret <b>Santa</b></h1>
-      <p>Make a wishlist, spin the wheel once, and unwrap who you're gifting. Only you will ever see your match.</p>
+      <p>Make a wishlist, spin the wheel once, and unwrap who you're gifting. Your match stays secret until the big reveal.</p>
       <div class="count" id="count" role="timer" aria-label="Time until the gift exchange"></div>
       <div class="facts"><strong id="fDate">Gift exchange</strong> · gifts <strong id="fBudget"></strong><span id="fNoteWrap" class="hide"><br><span id="fNote"></span></span></div>
       <div class="cta"><a class="btn" id="goBtn" href="#play">Find my name</a><a class="btn ghost" href="#how">How it works</a></div>
@@ -288,12 +288,14 @@ section.view{animation:inn .45s ease-out}
   </style>
   <section id="vAdmin" class="hide">
     <h2>Set up the exchange</h2>
-    <p class="sub">Uses the <b>ADMIN_KEY</b> you set in Vercel. You can manage names and settings — you can never see the draw.</p>
+    <p class="sub">Uses the <b>ADMIN_KEY</b> you set in Vercel. You can manage names and settings — you cannot see the pairs before the big reveal.</p>
+    <div class="adm"><h3 style="font-size:22px">Who still has to spin?</h3><p class="sub">Makes a message for the WhatsApp group with their names. No key needed.</p><div class="actions"><button class="btn" id="remBtn" type="button">Copy a reminder</button></div><textarea id="remTxt" class="hide" readonly style="margin-top:16px;min-height:180px" aria-label="Reminder message"></textarea></div>
     <form class="adm" id="admKeyForm"><label for="admKey">Organiser key</label><input id="admKey" type="password" autocomplete="off"><div class="actions"><button class="btn" type="submit">Open</button></div><div class="err" id="admErr"></div></form>
     <div id="admPanel" class="hide">
       <form class="adm" id="admCfg">
         <label for="aRoster">Team names, one per line</label><textarea id="aRoster" style="min-height:220px"></textarea>
         <div class="row2"><div><label for="aBudget">Budget (₹)</label><input id="aBudget" inputmode="numeric"></div><div><label for="aDate">Exchange date</label><input id="aDate" type="date"></div></div>
+        <label for="aReveal">Big reveal opens at (India time, on the exchange date)</label><input id="aReveal" type="time">
         <label for="aNote">Note for the team (optional)</label><input id="aNote" maxlength="200" placeholder="e.g. Exchange at the studio, 5 pm">
         <div class="actions"><button class="btn" type="submit">Save settings</button></div>
         <div class="ok" id="admOk"></div>
@@ -311,6 +313,28 @@ section.view{animation:inn .45s ease-out}
 </div></main>
 
 <style>
+#reveal{position:relative;z-index:1;background:#071d15;padding:64px 0;text-align:center}
+#reveal h2{font-size:clamp(36px,8vw,60px)}#reveal .sub{margin-inline:auto;font-size:18px}
+.rvact{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.duo{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:640px;margin:34px auto 0;min-height:210px}
+.duo .ball{width:min(30vw,150px);height:min(30vw,150px);font-size:44px;margin:0 auto 14px}.duo .ball::before{width:28px;height:16px;top:-14px}
+.duo b{display:block;font-size:clamp(20px,5vw,30px);font-weight:600;line-height:1.15;overflow-wrap:break-word}.duo span.t{color:var(--mute)}
+.duo .to{opacity:0}.duo.on .to{opacity:1;animation:rise .7s cubic-bezier(.2,1.3,.4,1)}.duo .fr{animation:inn .4s}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:34px;text-align:left}
+.pair{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;line-height:1.25;text-align:left}
+.pair small{display:block;color:var(--gold);font-size:15px}.pair.on{background:var(--red);border-color:var(--red);cursor:default}.pair.on small{color:#fff;font-size:17px;font-weight:600}
+</style>
+<section id="reveal"><div class="wrap" style="max-width:960px">
+  <h2>The big reveal</h2>
+  <p class="sub" id="rvSub">Every pair, shown to the whole team at once.</p>
+  <div class="duo hide" id="duo" aria-live="polite"></div>
+  <div class="rvact"><button class="btn" id="rvBtn" type="button" disabled>Locked</button><button class="btn ghost hide" id="rvAll" type="button">Show everyone</button></div>
+  <div class="err" id="rvErr" role="alert"></div>
+  <div class="pairs hide" id="pairs"></div>
+</div></section>
+
+<style>
+.fair{margin-top:32px}.fair ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}.fair li b{color:var(--gold);margin-right:8px}
 .how{background:var(--pine);--line:#4b8063;--mute:#d2e4d8;padding:64px 0}
 .how h2{font-size:clamp(32px,6vw,46px)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 22px;margin:28px 0 0;padding:0;list-style:none;counter-reset:s}
@@ -338,10 +362,11 @@ section.view{animation:inn .45s ease-out}
       <li><b>Want to see your match again?</b> Open this same link, tap your name and enter your PIN.</li>
       <li><b>Change your wishlist?</b> Log in and tap "Edit my wishlist" anytime. Your Santa sees updates live.</li>
       <li><b>Sharing a phone or office PC?</b> Tap "Log out" when you're done so the next person starts fresh.</li>
-      <li><b>Is it really secret?</b> Yes. Matches are drawn on the server and only you see yours, not even the organiser.</li>
+      <li><b>Is it really secret?</b> Yes. Only you see your match until the big reveal, when all the pairs are shown to the whole team. Before that this site shows them to nobody, including the organiser.</li>
       <li><b>Your name missing?</b> Message Harkomal Sir to be added.</li>
     </ul>
   </details>
+  <div class="fair"><button class="btn ghost" id="fairBtn" type="button">Check that the draw is fair</button><div id="fairOut" aria-live="polite"></div></div>
 </div></section>
 
 <style>
@@ -525,7 +550,7 @@ async function loadState() {
     const now = new Set(M.filter((m) => m.hasSpun).map((m) => m.name));
     if (seen) { const fresh = [...now].filter((x) => !seen.has(x) && x !== me?.name); if (fresh.length) toast(fresh.length === 1 ? `${fresh[0]} just spun the wheel` : `${fresh.length} more people just spun`); }
     seen = now;
-    countdown(); paintTree(); renderNames(); if (!spinning) drawWheel();
+    countdown(); paintReveal(); paintTree(); renderNames(); if (!spinning) drawWheel();
   } catch (e) { $('pCount').textContent = e.message; }
 }
 
@@ -755,6 +780,56 @@ $('rewrap').onclick = () => { opened = false; renderDone(); toPlay(); };
 setInterval(async () => { if (me?.hasSpun && opened && !document.hidden && !$('vDone').classList.contains('hide')) { try { const x = await api('me'); if (me) { me = x; renderDone(); } } catch (e) { if (e.status === 401) logout(); } } }, 20000);
 setInterval(() => { if (!document.hidden) loadState(); }, 15000);
 
+/* ---------- the big reveal ---------- */
+let rv = null, rvLeft = [], rvBusy = false;
+function paintReveal() {
+  const at = state.revealAt; if (!at || rv) return;
+  const open = Date.now() >= at, d = new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  $('rvSub').textContent = open ? 'It is time! Gather the team and see who was whose Secret Santa.' : `Every pair, shown to the whole team at once. Opens ${d}. Until then this site shows the pairs to nobody, including the organiser.`;
+  $('rvBtn').disabled = open && rvBusy ? true : !open; $('rvBtn').textContent = !open ? 'Locked until then' : me ? 'Start the reveal' : 'Log in to start the reveal';
+}
+const duo = (g, r, on) => { $('duo').classList.toggle('on', on); $('duo').innerHTML = `<div class="fr">${ball(g)}<b>${esc(g)}</b></div><span class="t">was gifting</span><div class="to">${on ? `${ball(r)}<b>${esc(r)}</b>` : ''}</div>`; };
+async function showPair(i) {
+  if (rvBusy || !rvLeft.includes(i)) return; rvBusy = true; $('rvBtn').disabled = true;
+  const [g, r] = rv[i]; $('duo').classList.remove('hide'); duo(g, r, false); bell(1);
+  await new Promise((f) => setTimeout(f, still ? 0 : 1300));
+  duo(g, r, true); fanfare(); sparkle(...mid($('duo')), 40, 200);
+  rvLeft = rvLeft.filter((x) => x !== i); paintPairs(); rvBusy = false;
+}
+function paintPairs() {
+  $('pairs').classList.remove('hide');
+  $('pairs').innerHTML = rv.map(([g, r], i) => { const on = !rvLeft.includes(i); return `<button type="button" class="pair${on ? ' on' : ''}" data-i="${i}">${ball(on ? r : g)}<span>${esc(g)}<small>${on ? '→ ' + esc(r) : 'Tap to reveal'}</small></span></button>`; }).join('');
+  $('rvBtn').disabled = !rvLeft.length; $('rvBtn').textContent = rvLeft.length ? `Reveal the next one (${rvLeft.length} left)` : 'Everyone is revealed. Merry Christmas!';
+  $('rvAll').classList.toggle('hide', !rvLeft.length);
+}
+$('rvBtn').onclick = async () => {
+  $('rvErr').textContent = '';
+  if (rv) return showPair(rvLeft[Math.floor(Math.random() * rvLeft.length)]);
+  if (!me) return toPlay();
+  try { const x = await api('reveal'); if (!x.open) { state.revealAt = x.at; return paintReveal(); } rv = x.pairs; rvLeft = rv.map((_, i) => i); $('rvSub').textContent = 'Press the button for a surprise, or tap any name.'; paintPairs(); fanfare(); }
+  catch (e) { $('rvErr').textContent = e.message; }
+};
+$('rvAll').onclick = () => { if (rvBusy) return; rvLeft = []; $('duo').classList.add('hide'); paintPairs(); fanfare(); sparkle(...mid($('rvBtn')), 60, 260); };
+$('pairs').onclick = (e) => { const b = e.target.closest('.pair'); if (b && rvLeft.includes(+b.dataset.i)) { showPair(+b.dataset.i); $('reveal').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } };
+setInterval(paintReveal, 1000);
+
+/* ---------- fairness check: pass or fail, never any names ---------- */
+$('fairBtn').onclick = async () => {
+  const b = $('fairBtn'); b.disabled = true;
+  try {
+    const x = await api('check'), row = (ok, t) => `<li><b>${ok ? 'Pass' : 'Fail'}</b>${t}</li>`;
+    $('fairOut').innerHTML = !x.started ? '<p>The draw starts with the first spin, so there is nothing to check yet.</p>' : `<ul>${row(x.tests.onePerson, 'Everyone in the draw has one person to gift')}${row(x.tests.nobodySelf, 'Nobody drew themselves')}${row(x.tests.receivedOnce, 'Everyone in the draw gets exactly one gift')}${row(x.tests.onlyTeam, 'Only people on the team list are in the draw')}</ul><p>${x.inDraw} people are in the draw.${x.waiting ? ` ${x.waiting} added later will join when they spin.` : ''}</p>`;
+  } catch (e) { $('fairOut').textContent = e.message; }
+  b.disabled = false;
+};
+
+/* ---------- reminder for the group ---------- */
+$('remBtn').onclick = async () => {
+  const L = state.members.filter((m) => !m.hasSpun).map((m) => m.name), t = L.length ? `🎄 *LIVERA Secret Santa* 🎁\nStill to spin (${L.length}):\n${L.map((n) => '• ' + n).join('\n')}\n\nIt takes 2 minutes: ${url}` : `🎄 Everyone has spun the LIVERA Secret Santa wheel! ${url}`;
+  $('remTxt').value = t; $('remTxt').classList.remove('hide');
+  try { await navigator.clipboard.writeText(t); toast('Reminder copied. Paste it in the group.'); } catch { $('remTxt').select(); }
+};
+
 /* ---------- edit modal ---------- */
 function openEdit() { fillWish(['e1', 'e2', 'e3', 'en'], me?.wishlist); $('editErr').textContent = ''; $('editDlg').showModal(); }
 $('editCancel').onclick = () => $('editDlg').close();
@@ -777,13 +852,13 @@ $('admKeyForm').onsubmit = async (e) => {
   catch (err) { $('admErr').textContent = err.message; }
 };
 function fillAdmin(c) {
-  $('aRoster').value = c.roster.join('\n'); $('aBudget').value = c.budget || ''; $('aDate').value = c.date || ''; $('aNote').value = c.note || '';
+  $('aRoster').value = c.roster.join('\n'); $('aBudget').value = c.budget || ''; $('aDate').value = c.date || ''; $('aReveal').value = c.revealTime || '18:00'; $('aNote').value = c.note || '';
   $('admList').innerHTML = c.roster.map((n) => `<div><span>${esc(n)}</span><button class="link" type="button" data-reset="${esc(n)}">Reset PIN</button></div>`).join('') || '<p class="sub">No names yet.</p>';
   $('aRoster').disabled = false;
 }
 $('admCfg').onsubmit = async (e) => {
   e.preventDefault(); $('admOk').textContent = '';
-  try { const c = await adm({ action: 'saveConfig', roster: $('aRoster').value.split('\n'), budget: $('aBudget').value.replace(/[^\d]/g, ''), date: $('aDate').value, note: $('aNote').value }); fillAdmin(c); $('admOk').textContent = `Saved · ${c.roster.length} people`; loadState(); }
+  try { const c = await adm({ action: 'saveConfig', roster: $('aRoster').value.split('\n'), budget: $('aBudget').value.replace(/[^\d]/g, ''), date: $('aDate').value, revealTime: $('aReveal').value, note: $('aNote').value }); fillAdmin(c); $('admOk').textContent = `Saved · ${c.roster.length} people`; loadState(); }
   catch (err) { $('admOk').textContent = err.message; }
 };
 $('admList').onclick = async (e) => {

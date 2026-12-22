@@ -1,6 +1,7 @@
 // The logged-in person's own data, plus their match (and match's live wishlist) once they've spun.
-import { route, verify, getMember, getJSON, keys } from '../lib/store.js';
+import { route, verify, getMember, getJSON, keys, applyRenames } from '../lib/store.js';
 export default route(async (req) => {
+  await applyRenames();
   const name = verify(req);
   const m = await getMember(name);
   let match = null;

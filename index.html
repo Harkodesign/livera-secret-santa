@@ -115,6 +115,40 @@ header .wrap{padding-top:58px;padding-bottom:36px;position:relative;z-index:1}
 </div></section>
 
 <style>
+.how{padding:30px 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(31,90,58,.25),transparent)}
+.how h2{font-size:22px}.how .sub{margin-top:6px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{border:1px solid var(--line);background:var(--card);padding:14px;counter-increment:s;position:relative}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);border:2px solid var(--gold);color:#fff;font-weight:600;margin-bottom:10px}
+.steps b{display:block;margin-bottom:4px}.steps span{color:var(--mute);font-size:14px;line-height:1.45;display:block}
+.how details{margin-top:14px;border:1px solid var(--line);padding:0 14px}
+.how summary{cursor:pointer;min-height:46px;display:flex;align-items:center;color:var(--gold);font-weight:500}
+.how details ul{margin:0 0 14px;padding-left:18px;color:var(--mute);font-size:15px}.how details li{margin:6px 0}
+</style>
+<section class="how" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">Takes about 2 minutes on your phone.</p>
+  <ol class="steps">
+    <li><b>Tap your name</b><span>Find yourself under "Who are you?" below.</span></li>
+    <li><b>Set your PIN</b><span>First time: choose any 4 digits and type them twice. Next time: enter the same PIN.</span></li>
+    <li><b>Make your wishlist</b><span>Tap what you'd love, what to avoid, your size and colours. Add a specific wish if you like, then save.</span></li>
+    <li><b>Spin once</b><span>The wheel shows who you're gifting, with their wishlist. Your spin is final.</span></li>
+  </ol>
+  <details>
+    <summary>Questions &amp; tips</summary>
+    <ul>
+      <li><b>Forgot your PIN?</b> Message Harkomal Sir to reset it. Your wishlist and match stay safe.</li>
+      <li><b>Wrong PIN many times?</b> Your name locks for 15 minutes, then try again.</li>
+      <li><b>Want to see your match again?</b> Open this same link, tap your name and enter your PIN.</li>
+      <li><b>Change your wishlist?</b> Log in and tap "Edit my wishlist" anytime. Your Santa sees updates live.</li>
+      <li><b>Sharing a phone or office PC?</b> Tap "Log out" when you're done so the next person starts fresh.</li>
+      <li><b>Is it really secret?</b> Yes. Matches are drawn on the server and only you see yours, not even the organiser.</li>
+      <li><b>Your name missing?</b> Message Harkomal Sir to be added.</li>
+    </ul>
+  </details>
+</div></section>
+
+<style>
 main{padding:36px 0 60px}
 .step{font-size:13px;color:var(--gold);margin-bottom:8px}
 main h2{font-size:clamp(28px,6vw,36px);font-weight:300}

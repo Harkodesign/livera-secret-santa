@@ -12,7 +12,7 @@ export default route(async (req, b) => {
     const roster = [...new Set((b.roster || []).map((s) => String(s).trim().slice(0, 40)).filter(Boolean))];
     const removed = c.roster.filter((n) => !roster.includes(n));
     if (locked && removed.length) throw new HttpError(409, 'The draw has started: you can add names, but removing ' + removed.join(', ') + ' needs a draw reset.');
-    const next = { roster, budget: Math.max(0, Math.round(Number(b.budget) || 0)), date: String(b.date || '').slice(0, 10), note: String(b.note || '').slice(0, 200) };
+    const next = { roster, budget: Math.max(0, Math.round(Number(b.budget) || 0)), date: String(b.date || '').slice(0, 10), note: String(b.note || '').slice(0, 200), revealTime: String(b.revealTime || c.revealTime).slice(0, 5) };
     await setJSON(keys.config, next);
     return { ...next, locked };
   }
